@@ -16,8 +16,17 @@ function notFound(req, res, next) {
 
 // eslint-disable-next-line no-unused-vars
 function errorHandler(err, req, res, next) {
-  const status = err.statusCode || err.status || 500;
-  const message = err.message || "Internal Server Error";
+  let status = err.statusCode || err.status || 500;
+  let message = err.message || "Internal Server Error";
+
+  if (err.name === "MulterError" || err.message === "Only image uploads are allowed") {
+    status = 400;
+  }
+
+  if (err.code === "P2003") {
+    status = 400;
+    message = "Invalid assignee — choose a team member from the list";
+  }
 
   if (status >= 500) {
     // eslint-disable-next-line no-console

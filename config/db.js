@@ -1,24 +1,27 @@
 const mongoose = require("mongoose");
-require("dotenv").config();
+const { prisma } = require("./prisma");
 
 async function connectDatabase() {
-    const mongoUri = process.env.MONGODB_URI;
-    if (!mongoUri) {
-        throw new Error("MONGODB_URI is required");
-    }
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is required (PostgreSQL for Prisma)");
+  }
 
+  await prisma.$connect();
+  // eslint-disable-next-line no-console
+  console.log("PostgreSQL connected (Prisma)");
+
+  const mongoUri = process.env.MONGODB_URI;
+  if (mongoUri) {
     mongoose.set("strictQuery", true);
-
-    await mongoose.connect(mongoUri, {
-        serverSelectionTimeoutMS: 5000,
-    });
-
+    await mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 5000 });
     // eslint-disable-next-line no-console
-    console.log("MongoDB connected");
+    console.log("MongoDB connected (session store)");
+    return { prisma, mongoose };
+  }
 
-    return mongoose.connection;
+  // eslint-disable-next-line no-console
+  console.warn("MONGODB_URI not set — sessions use in-memory store (fine for local dev)");
+  return { prisma, mongoose: null };
 }
 
-module.exports = {
-    connectDatabase
-};
+module.exports = { connectDatabase };

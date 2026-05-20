@@ -7,17 +7,16 @@
  */
 
 function logger(req, res, next) {
-  const start = Date.now();
+    const start = Date.now();
 
-  res.on("finish", () => {
-    const ms = Date.now() - start;
-    // Keep logs compact for evaluation purposes.
-    // eslint-disable-next-line no-console
-    console.log(`${req.method} ${req.originalUrl} -> ${res.statusCode} (${ms}ms)`);
-  });
+    res.on("finish", () => {
+        const ms = Date.now() - start;
+        // Keep logs compact for evaluation purposes.
+        // eslint-disable-next-line no-console
+        console.log(`${req.method} ${req.originalUrl} -> ${res.statusCode} (${ms}ms)`);
+    });
 
-  next();
+    next();
 }
 
 module.exports = { logger };
-

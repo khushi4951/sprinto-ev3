@@ -12,12 +12,13 @@ async function getAll(req, res, next) {
 
 async function create(req, res, next) {
   try {
-    const { title, description, sprintId, status } = req.body || {};
+    const { title, description, sprintId, status, assigneeId } = req.body || {};
     const issue = await createIssue({
       title: String(title),
       description: description ? String(description) : "",
       sprintId: sprintId || null,
       status: status || "todo",
+      assigneeId: assigneeId || null,
     });
     res.status(201).json({ issue });
   } catch (err) {

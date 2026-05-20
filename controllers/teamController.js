@@ -1,5 +1,5 @@
-const { getTeam, addMember, updateMember } = require("../data/store");
-const { getTeamAnalytics } = require("../config/pg");
+const { getTeam, addMember, updateMember, getTeamAnalytics } = require("../data/store");
+const { uploadBuffer, isConfigured } = require("../config/cloudinary");
 
 async function get(req, res, next) {
   try {
@@ -38,6 +38,28 @@ async function update(req, res, next) {
   }
 }
 
+async function uploadAvatar(req, res, next) {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: "BadRequest", message: "No file uploaded. Use field name 'avatar'." });
+    }
+    if (!isConfigured()) {
+      return res.status(503).json({
+        error: "ServiceUnavailable",
+        message: "Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET.",
+      });
+    }
+
+    const memberId = req.params.id;
+    const url = await uploadBuffer(req.file.buffer, "sprinto/avatars");
+    const member = await updateMember(memberId, { avatarUrl: url });
+    if (!member) return res.status(404).json({ error: "NotFound", message: "Member not found" });
+    res.json({ member });
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function analytics(req, res, next) {
   try {
     const data = await getTeamAnalytics();
@@ -47,5 +69,4 @@ async function analytics(req, res, next) {
   }
 }
 
-module.exports = { get, add, update, analytics };
-
+module.exports = { get, add, update, uploadAvatar, analytics };

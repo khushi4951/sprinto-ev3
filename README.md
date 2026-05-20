@@ -82,3 +82,12 @@ Open `http://localhost:3000`.
 - `POST /api/team`
 - `PATCH /api/team/:id`
 
+## Database (PostgreSQL + Prisma)
+
+All API data is stored in **PostgreSQL** via Prisma (`User`, `Sprint`, `Issue`, `TeamMember`).
+
+**Setup checklist:** **[YOUR_SETUP.md](./YOUR_SETUP.md)**  
+**Final eval topics:** **[FINAL_EVALUATION.md](./FINAL_EVALUATION.md)**
+
+Copy env template: `.env.example`
+

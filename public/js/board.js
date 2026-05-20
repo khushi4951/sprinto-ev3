@@ -147,8 +147,10 @@ function openCreateIssueModal({ activeSprint, team, onRefresh }) {
       const assigneeId = document.getElementById("niAssignee").value || null;
       if (!title) return toast("Title is required.");
 
-      const created = await api("/api/issues", { method: "POST", body: { title, description, sprintId: activeSprint.id, status: "todo" } });
-      if (assigneeId) await api(`/api/issues/${created.issue.id}`, { method: "PATCH", body: { assigneeId } });
+      await api("/api/issues", {
+        method: "POST",
+        body: { title, description, sprintId: activeSprint.id, status: "todo", assigneeId },
+      });
       closeModal();
       toast("Issue created.");
       await onRefresh();

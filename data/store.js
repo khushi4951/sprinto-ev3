@@ -1,162 +1,276 @@
-const User = require("../models/User");
-const Sprint = require("../models/Sprint");
-const Issue = require("../models/Issue");
-const Team = require("../models/Team");
-const mongoose = require("mongoose");
+const { prisma } = require("../config/prisma");
 
-function logWrite(operation, doc) {
-  // Temporary persistence verification logs.
+function logWrite(operation, id) {
   // eslint-disable-next-line no-console
-  console.log(`[mongo-write] ${operation}`, { _id: doc ? doc._id?.toString() : null });
+  console.log(`[prisma-write] ${operation}`, { id });
 }
 
-function toObjectId(value) {
-  if (!value) return null;
-  if (value instanceof mongoose.Types.ObjectId) return value;
-  if (!mongoose.Types.ObjectId.isValid(String(value))) return null;
-  return new mongoose.Types.ObjectId(String(value));
+function formatUser(user) {
+  if (!user) return null;
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    imageUrl: user.imageUrl,
+    passwordHash: user.passwordHash,
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt,
+  };
+}
+
+function formatSprint(sprint) {
+  if (!sprint) return null;
+  return {
+    id: sprint.id,
+    name: sprint.name,
+    goal: sprint.goal,
+    status: sprint.status,
+    startDate: sprint.startDate,
+    endDate: sprint.endDate,
+    startedAt: sprint.startedAt ? sprint.startedAt.toISOString() : null,
+    completedAt: sprint.completedAt ? sprint.completedAt.toISOString() : null,
+    createdAt: sprint.createdAt,
+    updatedAt: sprint.updatedAt,
+  };
+}
+
+function formatIssue(issue) {
+  if (!issue) return null;
+  return {
+    id: issue.id,
+    title: issue.title,
+    description: issue.description,
+    status: issue.status,
+    sprintId: issue.sprintId,
+    assigneeId: issue.assigneeId,
+    createdAt: issue.createdAt,
+    updatedAt: issue.updatedAt,
+  };
+}
+
+function formatTeamMember(member) {
+  if (!member) return null;
+  return {
+    id: member.id,
+    name: member.name,
+    email: member.email,
+    role: member.role,
+    avatarUrl: member.avatarUrl,
+    createdAt: member.createdAt,
+    updatedAt: member.updatedAt,
+  };
 }
 
 // ---- Users
 async function getUserByEmail(email) {
-  const user = await User.findOne({ email: String(email).toLowerCase() }).lean();
-  if (!user) return null;
-  if (!user.passwordHash && user.password) {
-    await User.updateOne({ _id: user._id }, { $set: { passwordHash: user.password }, $unset: { password: 1 } });
-    const migrated = await User.findById(user._id).lean();
-    return migrated;
-  }
-  return user;
+  const user = await prisma.user.findUnique({
+    where: { email: String(email).toLowerCase() },
+  });
+  return formatUser(user);
 }
 
 async function getUserById(userId) {
-  return User.findById(userId).lean();
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  return formatUser(user);
 }
 
 async function createUser({ email, passwordHash, name }) {
-  const user = await User.create({
-    email: String(email).toLowerCase(),
-    name: name || String(email).split("@")[0],
-    passwordHash,
+  const user = await prisma.user.create({
+    data: {
+      email: String(email).toLowerCase(),
+      name: name || String(email).split("@")[0],
+      passwordHash,
+    },
   });
-  logWrite("createUser", user);
-  return user.toObject();
+  logWrite("createUser", user.id);
+  return formatUser(user);
 }
 
 // ---- Sprints
 async function listSprints() {
-  const sprints = await Sprint.find().sort({ createdAt: -1 });
-  return sprints.map((s) => s.toJSON());
+  const sprints = await prisma.sprint.findMany({ orderBy: { createdAt: "desc" } });
+  return sprints.map(formatSprint);
 }
 
 async function getSprintById(sprintId) {
-  const sprint = await Sprint.findById(sprintId);
-  return sprint ? sprint.toJSON() : null;
+  const sprint = await prisma.sprint.findUnique({ where: { id: sprintId } });
+  return formatSprint(sprint);
 }
 
 async function createSprint({ name, goal, startDate, endDate }) {
-  const sprint = await Sprint.create({ name, goal: goal || "", startDate: startDate || null, endDate: endDate || null });
-  logWrite("createSprint", sprint);
-  return sprint.toJSON();
+  const sprint = await prisma.sprint.create({
+    data: {
+      name,
+      goal: goal || "",
+      startDate: startDate || null,
+      endDate: endDate || null,
+    },
+  });
+  logWrite("createSprint", sprint.id);
+  return formatSprint(sprint);
 }
 
 async function updateSprint(sprintId, patch) {
-  const sprint = await Sprint.findByIdAndUpdate(sprintId, patch, { new: true });
-  if (sprint) logWrite("updateSprint", sprint);
-  return sprint ? sprint.toJSON() : null;
+  const data = { ...patch };
+  if (data.startedAt) data.startedAt = new Date(data.startedAt);
+  if (data.completedAt) data.completedAt = new Date(data.completedAt);
+
+  try {
+    const sprint = await prisma.sprint.update({
+      where: { id: sprintId },
+      data,
+    });
+    logWrite("updateSprint", sprint.id);
+    return formatSprint(sprint);
+  } catch (err) {
+    if (err.code === "P2025") return null;
+    throw err;
+  }
 }
 
 async function getActiveSprint() {
-  const sprint = await Sprint.findOne({ status: "active" }).sort({ startedAt: -1 });
-  return sprint ? sprint.toJSON() : null;
+  const sprint = await prisma.sprint.findFirst({
+    where: { status: "active" },
+    orderBy: { startedAt: "desc" },
+  });
+  return formatSprint(sprint);
 }
 
 // ---- Issues
 async function listIssues(filters = {}) {
-  const query = {};
+  const where = {};
+
   if (filters.sprintId !== undefined) {
-    query.sprintId = filters.sprintId ? toObjectId(filters.sprintId) : null;
+    where.sprintId = filters.sprintId || null;
   }
   if (filters.notDone) {
-    query.status = { $ne: "done" };
+    where.status = { not: "done" };
   }
-  const issues = await Issue.find(query).sort({ createdAt: -1 });
-  return issues.map((i) => i.toJSON());
+
+  const issues = await prisma.issue.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+  });
+  return issues.map(formatIssue);
 }
 
 async function getIssueById(issueId) {
-  const issue = await Issue.findById(issueId);
-  return issue ? issue.toJSON() : null;
+  const issue = await prisma.issue.findUnique({ where: { id: issueId } });
+  return formatIssue(issue);
 }
 
-async function createIssue({ title, description, sprintId, status }) {
-  const issue = await Issue.create({
-    title,
-    description: description || "",
-    sprintId: toObjectId(sprintId),
-    status: status || "todo",
+async function normalizeAssigneeId(assigneeId) {
+  if (!assigneeId) return null;
+  const member = await prisma.teamMember.findUnique({ where: { id: assigneeId } });
+  if (!member) {
+    const err = new Error("Assignee must be a team member");
+    err.statusCode = 400;
+    throw err;
+  }
+  return assigneeId;
+}
+
+async function createIssue({ title, description, sprintId, status, assigneeId }) {
+  const issue = await prisma.issue.create({
+    data: {
+      title,
+      description: description || "",
+      sprintId: sprintId || null,
+      status: status || "todo",
+      assigneeId: await normalizeAssigneeId(assigneeId),
+    },
   });
-  logWrite("createIssue", issue);
-  return issue.toJSON();
+  logWrite("createIssue", issue.id);
+  return formatIssue(issue);
 }
 
 async function updateIssue(issueId, patch) {
-  const normalized = { ...patch };
-  if (Object.prototype.hasOwnProperty.call(normalized, "sprintId")) {
-    normalized.sprintId = toObjectId(normalized.sprintId);
+  const data = { ...patch };
+  if (Object.prototype.hasOwnProperty.call(data, "sprintId") && data.sprintId === "") {
+    data.sprintId = null;
   }
-  if (Object.prototype.hasOwnProperty.call(normalized, "assigneeId")) {
-    normalized.assignedTo = toObjectId(normalized.assigneeId);
-    delete normalized.assigneeId;
+  if (Object.prototype.hasOwnProperty.call(data, "assigneeId")) {
+    data.assigneeId = await normalizeAssigneeId(data.assigneeId || null);
   }
-  const issue = await Issue.findByIdAndUpdate(issueId, normalized, { new: true });
-  if (issue) logWrite("updateIssue", issue);
-  return issue ? issue.toJSON() : null;
+
+  try {
+    const issue = await prisma.issue.update({
+      where: { id: issueId },
+      data,
+    });
+    logWrite("updateIssue", issue.id);
+    return formatIssue(issue);
+  } catch (err) {
+    if (err.code === "P2025") return null;
+    throw err;
+  }
 }
 
 async function deleteIssue(issueId) {
-  const deleted = await Issue.findByIdAndDelete(issueId);
-  if (deleted) logWrite("deleteIssue", deleted);
+  await prisma.issue.delete({ where: { id: issueId } });
+  logWrite("deleteIssue", issueId);
 }
 
 // ---- Team
 async function getTeam() {
-  const members = await Team.find().sort({ createdAt: -1 });
-  return { members: members.map((m) => m.toJSON()) };
+  const members = await prisma.teamMember.findMany({ orderBy: { createdAt: "desc" } });
+  return { members: members.map(formatTeamMember) };
 }
 
 async function addMember({ name, email, role }) {
-  const member = await Team.create({ name, email: email || "", role: role || "Member" });
-  logWrite("addMember", member);
-  return member.toJSON();
+  const member = await prisma.teamMember.create({
+    data: {
+      name,
+      email: email || "",
+      role: role || "Member",
+    },
+  });
+  logWrite("addMember", member.id);
+  return formatTeamMember(member);
 }
 
 async function updateMember(memberId, patch) {
-  const member = await Team.findByIdAndUpdate(memberId, patch, { new: true });
-  if (member) logWrite("updateMember", member);
-  return member ? member.toJSON() : null;
+  try {
+    const member = await prisma.teamMember.update({
+      where: { id: memberId },
+      data: patch,
+    });
+    logWrite("updateMember", member.id);
+    return formatTeamMember(member);
+  } catch (err) {
+    if (err.code === "P2025") return null;
+    throw err;
+  }
+}
+
+async function getTeamAnalytics() {
+  const groups = await prisma.teamMember.groupBy({
+    by: ["role"],
+    _count: { _all: true },
+  });
+  return {
+    enabled: true,
+    summary: groups.map((g) => ({ role: g.role, count: g._count._all })),
+  };
 }
 
 module.exports = {
-  // users
   getUserByEmail,
   getUserById,
   createUser,
-  // sprints
   listSprints,
   getSprintById,
   createSprint,
   updateSprint,
   getActiveSprint,
-  // issues
   listIssues,
   getIssueById,
   createIssue,
   updateIssue,
   deleteIssue,
-  // team
   getTeam,
   addMember,
   updateMember,
+  getTeamAnalytics,
 };
-

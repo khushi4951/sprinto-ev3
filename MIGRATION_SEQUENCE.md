@@ -28,3 +28,9 @@
 6. Optional SQL feature
    - PostgreSQL integration through `config/pg.js`.
    - Team analytics endpoint exposed at `GET /api/team/analytics`.
+
+7. Final evaluation (see `FINAL_EVALUATION.md`)
+   - **Prisma**: Wire `prisma/schema.prisma` to Express controllers; replace MongoDB CRUD in `data/store.js` incrementally.
+   - **Multer + Cloudinary**: `middleware/upload.js` + `config/cloudinary.js` for avatar/attachment routes.
+   - **Unit tests**: Extract `app.js`, test with Jest + Supertest against `DATABASE_URL_TEST`.
+   - **Deploy**: Render/Railway for Express; Neon/Supabase for Postgres; Vercel optional for Next.js only.

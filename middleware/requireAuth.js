@@ -1,12 +1,24 @@
 const jwt = require("jsonwebtoken");
-const User = require("../models/User");
+const { getUserById } = require("../data/store");
 
 const JWT_SECRET = process.env.JWT_SECRET || "sprinto-dev-secret";
 
+function publicUser(user) {
+  if (!user) return null;
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role || "member",
+    imageUrl: user.imageUrl || null,
+    createdAt: user.createdAt,
+  };
+}
+
 async function resolveUserById(userId) {
   if (!userId) return null;
-  const user = await User.findById(userId);
-  return user ? user.toJSON() : null;
+  const user = await getUserById(userId);
+  return user ? publicUser(user) : null;
 }
 
 async function requireAuth(req, res, next) {
@@ -62,4 +74,3 @@ async function requireViewAuth(req, res, next) {
 }
 
 module.exports = { requireAuth, requireViewAuth };
-

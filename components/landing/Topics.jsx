@@ -1,5 +1,17 @@
 "use client";
-import { BookOpen, Server, Package, Globe, Layers, Shield, ChevronRight } from "lucide-react";
+import {
+  BookOpen,
+  Server,
+  Package,
+  Globe,
+  Layers,
+  Shield,
+  Database,
+  Upload,
+  TestTube,
+  Rocket,
+  ChevronRight,
+} from "lucide-react";
 
 const TOPICS = [
   {
@@ -50,6 +62,38 @@ const TOPICS = [
     tags: ["Async/Await", "Error Handling", "File Streams"],
     color: "#38bdf8",
   },
+  {
+    icon: Database,
+    week: "Final · 1",
+    title: "PostgreSQL CRUD & Prisma ORM",
+    desc: "Relational modeling, migrations, and full CRUD with Prisma Client — findMany, create, update, delete, relations, and transactions.",
+    tags: ["PostgreSQL", "Prisma", "CRUD"],
+    color: "#2dd4bf",
+  },
+  {
+    icon: Upload,
+    week: "Final · 2",
+    title: "Multer & Cloudinary (Form-Data)",
+    desc: "Handle multipart/form-data with Multer memory storage, upload buffers to Cloudinary, and persist secure URLs in PostgreSQL.",
+    tags: ["Multer", "Cloudinary", "multipart"],
+    color: "#fb923c",
+  },
+  {
+    icon: TestTube,
+    week: "Final · 3",
+    title: "Unit Testing (Jest + Supertest)",
+    desc: "Test REST endpoints in isolation — mock auth and external services, assert status codes and response shapes against a test database.",
+    tags: ["Jest", "Supertest", "TDD"],
+    color: "#e879f9",
+  },
+  {
+    icon: Rocket,
+    week: "Final · 4",
+    title: "Deployment (Render / AWS / Vercel)",
+    desc: "Deploy Express API with env vars and Prisma migrate deploy; use Render/Railway for Node + Socket.io, Vercel for Next.js frontend.",
+    tags: ["Render", "AWS", "Vercel"],
+    color: "#60a5fa",
+  },
 ];
 
 export default function Topics() {
@@ -67,7 +111,8 @@ export default function Topics() {
             <span className="text-gradient-gold">Curriculum</span>
           </h2>
           <p className="text-surface-200 text-lg max-w-2xl mx-auto">
-            Core topics for your first evaluation — from Node.js fundamentals to Express.js middleware architecture.
+            Mid-term topics (Weeks 1–6) plus final evaluation: PostgreSQL, Prisma, file uploads, testing, and deployment.
+            See <code className="text-brand-300">FINAL_EVALUATION.md</code> for the integration checklist.
           </p>
         </div>
 
@@ -119,7 +164,7 @@ export default function Topics() {
           {[
             { title: "Client-Server Model", body: "Client sends HTTP request → Server processes → Response returned. Node.js handles this with its event loop and non-blocking I/O model." },
             { title: "Express Middleware Chain", body: "req → middleware1() → middleware2() → route handler → res.send(). Each middleware calls next() to pass control forward." },
-            { title: "Blocking vs Non-Blocking", body: "Blocking code halts execution until complete. Non-blocking uses callbacks/promises to continue execution while waiting for I/O." },
+            { title: "Prisma + Upload Pipeline", body: "multipart/form-data → Multer (req.file) → Cloudinary upload → secure_url saved via Prisma → JSON response to client." },
           ].map(({ title, body }) => (
             <div key={title} className="bg-[#080b12] border border-[#1e2433] rounded-xl p-5">
               <h4 className="text-sm font-bold text-brand-300 mb-2">{title}</h4>

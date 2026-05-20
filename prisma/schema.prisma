@@ -1,3 +1,5 @@
+// Sprinto — Express sprint management (matches models/User, Sprint, Issue, Team)
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -8,65 +10,27 @@ datasource db {
 }
 
 model User {
-  id         String   @id @default(cuid())
-  clerkId    String   @unique
-  email      String   @unique
-  name       String
-  imageUrl   String?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  ownedProjects    Project[]       @relation("ProjectOwner")
-  memberships      ProjectMember[]
-  assignedIssues   Issue[]         @relation("IssueAssignee")
-  reportedIssues   Issue[]         @relation("IssueReporter")
-}
-
-model Project {
-  id          String   @id @default(cuid())
-  name        String
-  key         String
-  description String?
-  color       String   @default("#818cf8")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  ownerId  String
-  owner    User   @relation("ProjectOwner", fields: [ownerId], references: [id])
-
-  members  ProjectMember[]
-  sprints  Sprint[]
-  issues   Issue[]
-
-  @@unique([key])
-}
-
-model ProjectMember {
-  id        String   @id @default(cuid())
-  role      String   @default("MEMBER")
-  createdAt DateTime @default(now())
-
-  projectId String
-  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-
-  userId  String
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([projectId, userId])
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("member") // admin | manager | member
+  imageUrl     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 model Sprint {
-  id        String   @id @default(cuid())
-  name      String
-  goal      String?
-  status    String   @default("PLANNED") // PLANNED | ACTIVE | COMPLETED
-  startDate DateTime?
-  endDate   DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  projectId String
-  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id          String    @id @default(cuid())
+  name        String
+  goal        String    @default("")
+  status      String    @default("planned") // planned | active | completed
+  startDate   String?
+  endDate     String?
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   issues Issue[]
 }
@@ -74,24 +38,26 @@ model Sprint {
 model Issue {
   id          String   @id @default(cuid())
   title       String
-  description String?
-  type        String   @default("TASK") // TASK | STORY | BUG | EPIC
-  status      String   @default("TODO") // TODO | IN_PROGRESS | IN_REVIEW | DONE
-  priority    String   @default("MEDIUM") // LOW | MEDIUM | HIGH | URGENT
-  order       Int      @default(0)
-  labels      String[]
+  description String   @default("")
+  status      String   @default("todo") // todo | in_progress | done
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-
-  projectId String
-  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
   sprintId String?
   sprint   Sprint? @relation(fields: [sprintId], references: [id], onDelete: SetNull)
 
   assigneeId String?
-  assignee   User?   @relation("IssueAssignee", fields: [assigneeId], references: [id])
+  assignee   TeamMember? @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+}
 
-  reporterId String
-  reporter   User   @relation("IssueReporter", fields: [reporterId], references: [id])
+model TeamMember {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @default("")
+  role      String   @default("Member")
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  assignedIssues Issue[]
 }

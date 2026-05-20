@@ -8,10 +8,11 @@ const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "1d";
 
 function publicUser(user) {
   return {
-    id: user.id || (user._id ? user._id.toString() : undefined),
+    id: user.id,
     email: user.email,
     name: user.name,
     role: user.role || "member",
+    imageUrl: user.imageUrl || null,
     createdAt: user.createdAt,
   };
 }
@@ -27,12 +28,12 @@ async function signup(req, res, next) {
 
     const passwordHash = await bcrypt.hash(String(password), 10);
     const user = await createUser({ email: String(email), passwordHash, name: name ? String(name) : undefined });
-    const userId = user._id ? user._id.toString() : user.id;
+    const userId = user.id;
     const token = jwt.sign({ sub: userId, email: user.email }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
 
     req.session.userId = userId;
     res.cookie("token", token, { httpOnly: true, sameSite: "lax" });
-    res.status(201).json({ user: publicUser({ ...user, id: userId }), token });
+    res.status(201).json({ user: publicUser(user), token });
   } catch (err) {
     next(err);
   }
@@ -52,11 +53,11 @@ async function login(req, res, next) {
       return res.status(401).json({ error: "Unauthorized", message: "Invalid credentials" });
     }
 
-    const userId = user._id ? user._id.toString() : user.id;
+    const userId = user.id;
     const token = jwt.sign({ sub: userId, email: user.email }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
     req.session.userId = userId;
     res.cookie("token", token, { httpOnly: true, sameSite: "lax" });
-    res.json({ user: publicUser({ ...user, id: userId }), token });
+    res.json({ user: publicUser(user), token });
   } catch (err) {
     next(err);
   }
