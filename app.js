@@ -2,8 +2,7 @@ require("dotenv").config();
 const path = require("path");
 const express = require("express");
 const cookieParser = require("cookie-parser");
-const session = require("express-session");
-const MongoStore = require("connect-mongo");
+const { createSessionMiddleware } = require("./config/session");
 
 const { logger } = require("./middleware/logger");
 const { errorHandler, notFound } = require("./middleware/errorHandler");
@@ -16,6 +15,10 @@ const viewRoutes = require("./routes/viewRoutes");
 
 const app = express();
 
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
@@ -23,26 +26,7 @@ app.use(logger);
 app.use(express.json());
 app.use(cookieParser());
 
-const sessionOptions = {
-  secret: process.env.SESSION_SECRET || "sprinto-session-secret",
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    httpOnly: true,
-    sameSite: "lax",
-    maxAge: 24 * 60 * 60 * 1000,
-    secure: process.env.NODE_ENV === "production",
-  },
-};
-
-if (process.env.MONGODB_URI) {
-  sessionOptions.store = MongoStore.create({
-    mongoUrl: process.env.MONGODB_URI,
-    ttl: 24 * 60 * 60,
-  });
-}
-
-app.use(session(sessionOptions));
+app.use(createSessionMiddleware());
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/health", (req, res) => {

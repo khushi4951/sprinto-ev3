@@ -1,26 +1,45 @@
-const { MongoStore } = require("connect-mongo");
+const MongoStore = require("connect-mongo");
 
-function buildSessionConfig() {
-  const mongoUrl = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/sprinto-ev2";
+/**
+ * Mongo is only used for express-session persistence.
+ * Returns null when URI is missing or points at localhost in production (Render has no local Mongo).
+ */
+function getMongoSessionUri() {
+  const uri = process.env.MONGODB_URI?.trim();
+  if (!uri) return null;
 
-  return {
-    name: "sprinto.sid",
-    secret: process.env.SESSION_SECRET || "sprinto-dev-session-secret",
+  const isLocalhost = /mongodb(\+srv)?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(uri);
+  if (process.env.NODE_ENV === "production" && isLocalhost) {
+    return null;
+  }
+
+  return uri;
+}
+
+function createSessionMiddleware() {
+  const session = require("express-session");
+
+  const options = {
+    secret: process.env.SESSION_SECRET || "sprinto-session-secret",
     resave: false,
     saveUninitialized: false,
-    rolling: true,
     cookie: {
       httpOnly: true,
       sameSite: "lax",
+      maxAge: 24 * 60 * 60 * 1000,
       secure: process.env.NODE_ENV === "production",
-      maxAge: 1000 * 60 * 60 * 24,
     },
-    store: MongoStore.create({
-      mongoUrl,
-      collectionName: "sessions",
-      ttl: 60 * 60 * 24,
-    }),
   };
+
+  const mongoUri = getMongoSessionUri();
+  if (mongoUri) {
+    options.store = MongoStore.create({
+      mongoUrl: mongoUri,
+      ttl: 24 * 60 * 60,
+    });
+  }
+
+  return session(options);
 }
 
-module.exports = { buildSessionConfig };
+module.exports = { getMongoSessionUri, createSessionMiddleware };

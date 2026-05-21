@@ -124,11 +124,14 @@ Replace `MEMBER_ID` from `GET /api/team` and use a valid auth cookie from login.
 **Render / Railway** (recommended for this Express app):
 
 1. Connect GitHub repo
-2. Set env vars: `DATABASE_URL`, `SESSION_SECRET`, `JWT_SECRET`, Cloudinary keys
-3. Build command: `npm install && npx prisma generate && npx prisma db push`
-4. Start command: `node server.js`
+2. Set env vars: `DATABASE_URL`, `SESSION_SECRET`, `JWT_SECRET`, `NODE_ENV=production`
+3. **Remove `MONGODB_URI`** from Render unless you use **MongoDB Atlas** (do not use `127.0.0.1` — that crashes deploys)
+4. Build command: `npm install && npx prisma generate && npx prisma db push`
+5. Start command: `node server.js`
 
 Use **Neon** or **Supabase** for production `DATABASE_URL`.
+
+Login still works without Mongo (JWT cookie + in-memory sessions). For persistent sessions across restarts, add a free [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) cluster and set `MONGODB_URI=mongodb+srv://...`.
 
 ---
 
