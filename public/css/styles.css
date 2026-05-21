@@ -316,18 +316,133 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monos
 .auth-stat__label { color: var(--muted); font-size: 12px; margin-top: 5px; }
 
 .mobile-only { display: none; }
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.page-actions__meta { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+
+.demo-box {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px dashed rgba(139, 92, 246, 0.45);
+  background: rgba(139, 92, 246, 0.08);
+}
+.demo-box__title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #c4b5fd; }
+.demo-box__text { margin: 8px 0 10px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.demo-box code { color: #e9d5ff; font-size: 12px; }
+.btn--block { width: 100%; justify-content: center; }
+
+.demo-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: var(--space-4);
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  background: rgba(59, 130, 246, 0.1);
+  font-size: 13px;
+  line-height: 1.5;
+  color: #dbeafe;
+}
+.demo-banner__dot {
+  width: 8px; height: 8px; margin-top: 5px; border-radius: 999px; flex-shrink: 0;
+  background: #60a5fa;
+  box-shadow: 0 0 12px rgba(96, 165, 250, 0.8);
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(2, 6, 23, 0.65);
+  backdrop-filter: blur(4px);
+}
+body.sidebar-open { overflow: hidden; }
+
 @media (max-width: 920px) {
   .app-shell { grid-template-columns: 1fr; }
   .sidebar {
-    position: fixed; left: 0; top: 0; z-index: 50; width: 300px;
+    position: fixed; left: 0; top: 0; z-index: 50; width: min(300px, 88vw);
     transform: translateX(-110%);
     transition: transform var(--trans);
+    box-shadow: var(--shadow-2);
   }
   .sidebar.is-open { transform: translateX(0); }
-  .main { padding: 14px; }
-  .topbar { flex-wrap: wrap; }
+  .main {
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  .content { min-height: auto; padding: var(--space-3); }
+  .topbar { flex-wrap: wrap; padding: var(--space-3); }
+  .crumb { font-size: 16px; }
+  .topbar__left { flex: 1; min-width: 0; }
   .topbar__search { min-width: 100%; order: 3; }
-  .topbar__right { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+  .topbar__right {
+    width: 100%;
+    justify-content: stretch;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .topbar__right .btn--primary { flex: 1; min-width: 120px; }
+  #activeSprintPill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mobile-only { display: inline-flex; }
+  .grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi { font-size: 24px; }
+
+  .kanban {
+    display: flex;
+    flex-direction: row;
+    gap: var(--space-3);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+  }
+  .kanban .col {
+    flex: 0 0 min(88vw, 300px);
+    scroll-snap-align: start;
+    min-height: 320px;
+  }
+  .col__list { max-height: 55vh; }
+
+  .toast {
+    left: 16px;
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .modal__panel {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    margin: 8px;
+  }
+  .modal__footer { flex-wrap: wrap; }
+  .modal__footer .btn { flex: 1; min-width: 120px; }
+
+  .table .row { flex-direction: column; align-items: stretch; }
+  .table .row .btn { width: 100%; }
+
+  .auth-hero { display: none; }
+  .auth__panel { padding: var(--space-4); }
+}
+
+@media (max-width: 520px) {
+  .grid--4 { grid-template-columns: 1fr; }
+  .grid--2 { grid-template-columns: 1fr; }
+  .auth-hero__stats { grid-template-columns: 1fr; }
+  .page-actions { flex-direction: column; align-items: stretch; }
+  .page-actions .btn { width: 100%; }
 }
 

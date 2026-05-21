@@ -73,17 +73,43 @@ function setActiveSprintPill() {
 }
 
 function mountShell() {
-  el.sidebarMount.innerHTML = sidebarHtml();
+  el.sidebarMount.innerHTML = `<div class="sidebar-backdrop" id="sidebarBackdrop" hidden aria-hidden="true"></div>${sidebarHtml()}`;
   el.navbarMount.innerHTML = navbarHtml();
 
   // Sidebar interactions
   const sidebar = document.getElementById("sidebar");
+  const backdrop = document.getElementById("sidebarBackdrop");
   const mobileMenuBtn = document.getElementById("mobileMenuBtn");
   const sidebarToggle = document.getElementById("sidebarToggle");
   const brand = sidebar?.querySelector("[data-nav]");
 
-  mobileMenuBtn?.addEventListener("click", () => sidebar.classList.add("is-open"));
-  sidebarToggle?.addEventListener("click", () => sidebar.classList.toggle("is-open"));
+  function openSidebar() {
+    sidebar?.classList.add("is-open");
+    if (backdrop) {
+      backdrop.hidden = false;
+      backdrop.setAttribute("aria-hidden", "false");
+    }
+    document.body.classList.add("sidebar-open");
+  }
+
+  function closeSidebar() {
+    sidebar?.classList.remove("is-open");
+    if (backdrop) {
+      backdrop.hidden = true;
+      backdrop.setAttribute("aria-hidden", "true");
+    }
+    document.body.classList.remove("sidebar-open");
+  }
+
+  mobileMenuBtn?.addEventListener("click", openSidebar);
+  sidebarToggle?.addEventListener("click", () => {
+    if (sidebar?.classList.contains("is-open")) closeSidebar();
+    else openSidebar();
+  });
+  backdrop?.addEventListener("click", closeSidebar);
+  document.querySelectorAll(".nav__link[data-route]").forEach((link) => {
+    link.addEventListener("click", closeSidebar);
+  });
   brand?.addEventListener("click", () => (window.location.hash = brand.getAttribute("data-nav")));
   brand?.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") window.location.hash = brand.getAttribute("data-nav");
@@ -154,6 +180,10 @@ function dashboardView() {
   const completionRate = state.issues.length ? Math.round((doneCount / state.issues.length) * 100) : 0;
 
   return `
+    <div class="demo-banner">
+      <span class="demo-banner__dot"></span>
+      <span>Presentation mode — sample sprints, issues, and team are loaded. Use the board and backlog to explore.</span>
+    </div>
     <div class="grid grid--4">
       <div class="card metric-card">
         <div class="metric-card__head"><span class="metric-card__icon">◉</span><h3 class="card__title">Active sprint</h3></div>
@@ -336,8 +366,10 @@ async function render() {
 
 window.addEventListener("hashchange", async () => {
   await render();
-  const sidebar = document.getElementById("sidebar");
-  if (sidebar?.classList.contains("is-open")) sidebar.classList.remove("is-open");
+  document.getElementById("sidebar")?.classList.remove("is-open");
+  const backdrop = document.getElementById("sidebarBackdrop");
+  if (backdrop) backdrop.hidden = true;
+  document.body.classList.remove("sidebar-open");
 });
 
 bootstrap();

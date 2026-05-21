@@ -75,7 +75,15 @@ Optional demo data:
 npm run db:seed
 ```
 
-Login after seed: **admin@sprinto.local** / **password123**
+Login after seed (all use password **password123**):
+
+| Email | Role |
+|-------|------|
+| admin@sprinto.local | admin |
+| manager@sprinto.local | manager |
+| demo@sprinto.local | member |
+
+Demo includes 3 sprints, 12+ issues, and 4 team members. On the login page, click **Sign in with demo account**.
 
 Browse data:
 

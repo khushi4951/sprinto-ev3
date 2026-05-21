@@ -83,9 +83,11 @@ export function sprintsView({ sprints, activeSprint }) {
         ${activeCard}
         <div class="card">
           <h3 class="card__title">Sprint history</h3>
-          <table class="table">
-            <tbody>${rows || `<tr><td class="muted">No sprints yet.</td></tr>`}</tbody>
-          </table>
+          <div class="table-wrap">
+            <table class="table">
+              <tbody>${rows || `<tr><td class="muted">No sprints yet.</td></tr>`}</tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

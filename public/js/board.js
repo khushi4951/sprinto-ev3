@@ -33,10 +33,11 @@ export function boardView({ activeSprint, issues, team }) {
   for (const i of issues || []) grouped[i.status]?.push(i);
 
   return html`
-    <div class="row">
-      <div class="muted">Active sprint</div>
-      <div class="chip">${escapeHtml(activeSprint.name)}</div>
-      <div class="spacer"></div>
+    <div class="page-actions">
+      <div class="page-actions__meta">
+        <div class="muted">Active sprint</div>
+        <div class="chip">${escapeHtml(activeSprint.name)}</div>
+      </div>
       <button class="btn btn--primary" id="newIssueBtn">New issue</button>
     </div>
     <div style="height:12px"></div>

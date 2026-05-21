@@ -62,9 +62,11 @@ export function teamView({ team }) {
 
       <div class="card">
         <h3 class="card__title">Members</h3>
-        <table class="table">
-          <tbody>${rows || `<tr><td class="muted">No members yet.</td></tr>`}</tbody>
-        </table>
+        <div class="table-wrap">
+          <table class="table">
+            <tbody>${rows || `<tr><td class="muted">No members yet.</td></tr>`}</tbody>
+          </table>
+        </div>
       </div>
     </div>
   `;
