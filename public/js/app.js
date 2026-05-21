@@ -180,10 +180,6 @@ function dashboardView() {
   const completionRate = state.issues.length ? Math.round((doneCount / state.issues.length) * 100) : 0;
 
   return `
-    <div class="demo-banner">
-      <span class="demo-banner__dot"></span>
-      <span>Presentation mode — sample sprints, issues, and team are loaded. Use the board and backlog to explore.</span>
-    </div>
     <div class="grid grid--4">
       <div class="card metric-card">
         <div class="metric-card__head"><span class="metric-card__icon">◉</span><h3 class="card__title">Active sprint</h3></div>

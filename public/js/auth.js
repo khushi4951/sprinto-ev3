@@ -39,11 +39,6 @@ export function signInView() {
             <div class="spacer"></div>
             <a class="btn btn--ghost" href="#/signup">Create account</a>
           </div>
-          <div class="demo-box">
-            <div class="demo-box__title">Demo presentation</div>
-            <p class="demo-box__text"><code>admin@sprinto.local</code> · password <code>password123</code></p>
-            <button type="button" class="btn btn--ghost btn--block" id="demoLoginBtn">Sign in with demo account</button>
-          </div>
           <div class="muted" style="font-size:12px">Your session is stored on the server and referenced by an HttpOnly cookie.</div>
         </div>
       </div>
@@ -170,44 +165,28 @@ export function signUpView() {
   `;
 }
 
-async function performLogin({ email, password, buttonEl, onAuthed }) {
-  setFieldError(document.getElementById("siEmailField"), validateEmail(email) ? "" : "Enter a valid email.");
-  setFieldError(document.getElementById("siPassField"), password && password.length >= 6 ? "" : "Password must be at least 6 characters.");
-  if (!validateEmail(email) || !password || password.length < 6) return;
-
-  try {
-    if (buttonEl) buttonEl.disabled = true;
-    const data = await api("/api/auth/login", { method: "POST", body: { email, password } });
-    if (data.token) window.localStorage.setItem("sprinto_jwt", data.token);
-    toast("Welcome back.");
-    await onAuthed(data.user);
-  } catch (e) {
-    toast(e.message);
-  } finally {
-    if (buttonEl) buttonEl.disabled = false;
-  }
-}
-
 export function bindAuthHandlers({ onAuthed }) {
-  const demoLoginBtn = document.getElementById("demoLoginBtn");
-  if (demoLoginBtn) {
-    demoLoginBtn.addEventListener("click", async () => {
-      const email = "admin@sprinto.local";
-      const password = "password123";
-      const emailInput = document.getElementById("siEmail");
-      const passInput = document.getElementById("siPassword");
-      if (emailInput) emailInput.value = email;
-      if (passInput) passInput.value = password;
-      await performLogin({ email, password, buttonEl: demoLoginBtn, onAuthed });
-    });
-  }
-
   const signInBtn = document.getElementById("signInBtn");
   if (signInBtn) {
     signInBtn.addEventListener("click", async () => {
       const email = document.getElementById("siEmail").value.trim();
       const password = document.getElementById("siPassword").value;
-      await performLogin({ email, password, buttonEl: signInBtn, onAuthed });
+
+      setFieldError(document.getElementById("siEmailField"), validateEmail(email) ? "" : "Enter a valid email.");
+      setFieldError(document.getElementById("siPassField"), password && password.length >= 6 ? "" : "Password must be at least 6 characters.");
+      if (!validateEmail(email) || !password || password.length < 6) return;
+
+      try {
+        signInBtn.disabled = true;
+        const data = await api("/api/auth/login", { method: "POST", body: { email, password } });
+        if (data.token) window.localStorage.setItem("sprinto_jwt", data.token);
+        toast("Welcome back.");
+        await onAuthed(data.user);
+      } catch (e) {
+        toast(e.message);
+      } finally {
+        signInBtn.disabled = false;
+      }
     });
   }
 

@@ -332,37 +332,6 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monos
 }
 .page-actions__meta { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 
-.demo-box {
-  margin-top: 4px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  border: 1px dashed rgba(139, 92, 246, 0.45);
-  background: rgba(139, 92, 246, 0.08);
-}
-.demo-box__title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #c4b5fd; }
-.demo-box__text { margin: 8px 0 10px; font-size: 13px; color: var(--muted); line-height: 1.5; }
-.demo-box code { color: #e9d5ff; font-size: 12px; }
-.btn--block { width: 100%; justify-content: center; }
-
-.demo-banner {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: var(--space-4);
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(59, 130, 246, 0.35);
-  background: rgba(59, 130, 246, 0.1);
-  font-size: 13px;
-  line-height: 1.5;
-  color: #dbeafe;
-}
-.demo-banner__dot {
-  width: 8px; height: 8px; margin-top: 5px; border-radius: 999px; flex-shrink: 0;
-  background: #60a5fa;
-  box-shadow: 0 0 12px rgba(96, 165, 250, 0.8);
-}
-
 .sidebar-backdrop {
   position: fixed;
   inset: 0;

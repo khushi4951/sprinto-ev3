@@ -69,21 +69,13 @@ npx prisma generate
 npx prisma db push
 ```
 
-Optional demo data:
+Optional seed data:
 
 ```bash
 npm run db:seed
 ```
 
-Login after seed (all use password **password123**):
-
-| Email | Role |
-|-------|------|
-| admin@sprinto.local | admin |
-| manager@sprinto.local | manager |
-| demo@sprinto.local | member |
-
-Demo includes 3 sprints, 12+ issues, and 4 team members. On the login page, click **Sign in with demo account**.
+Login after seed: **admin@sprinto.local** / **password123**
 
 Browse data:
 
@@ -99,7 +91,7 @@ npm run db:studio
 npm run dev
 ```
 
-Open http://localhost:3000 — sign up or use seed credentials.
+Open http://localhost:3000 — sign up or log in.
 
 ---
 
@@ -171,15 +163,3 @@ Old Mongoose `models/*.js` are unused by the API now but left in the repo for re
 | Upload returns 503 | Set all three `CLOUDINARY_*` variables |
 | Sessions lost on restart | Set `MONGODB_URI` or accept in-memory sessions for dev |
 | Tests skipped | Set `DATABASE_URL` or `DATABASE_URL_TEST` |
-
----
-
-## Evaluator demo script
-
-1. `npx prisma studio` — show tables
-2. `npm run db:seed` — show seed data
-3. Sign in → create sprint → create issue → drag on board
-4. `GET /api/team/analytics` — role counts from Prisma
-5. Upload team avatar (if Cloudinary configured)
-6. `npm test` — green tests
-7. Show deployed URL on Render
